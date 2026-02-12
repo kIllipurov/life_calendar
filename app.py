@@ -20,6 +20,46 @@ class CalendarGUI:
         main_pane.add(left_frame, width=250, minsize=200)
         left_frame.pack_propagate(False)  # фиксируем ширину
 
+        # ----- Маленький календарь -----
+
+        # --- Мини-календарь (компактный месяц) ---
+        mini_cal_frame = tk.Frame(left_frame, bg="#f8f9fa", relief=tk.GROOVE, bd=1)
+        mini_cal_frame.pack(fill=tk.X, padx=10, pady=(15, 10))
+
+        # Заголовок мини-календаря с переключением
+        mini_header = tk.Frame(mini_cal_frame, bg="#f8f9fa")
+        mini_header.pack(fill=tk.X, padx=5, pady=5)
+
+        tk.Button(mini_header, text="◀", font=("Arial", 9), width=2,
+                  relief=tk.FLAT, bd=1, bg="#e9ecef").pack(side=tk.LEFT)
+        tk.Label(mini_header, text="Фев 2026", font=("Arial", 10, "bold"),
+                 bg="#f8f9fa").pack(side=tk.LEFT, expand=True)
+        tk.Button(mini_header, text="▶", font=("Arial", 9), width=2,
+                  relief=tk.FLAT, bd=1, bg="#e9ecef").pack(side=tk.LEFT)
+
+        mini_days_frame = tk.Frame(mini_cal_frame, bg="#f8f9fa")
+        mini_days_frame.pack(padx=5, pady=(0, 5))
+
+        days_short = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+        for i, d in enumerate(days_short):
+            lbl = tk.Label(mini_days_frame, text=d, font=("Arial", 8),
+                           bg="#f8f9fa", fg="#6c757d", width=3)
+            lbl.grid(row=0, column=i, padx=1)
+
+        mini_days = [
+            [26, 27, 28, 29, 30, 31, 1],
+            [2,  3,  4,  5,  6,  7,  8]
+        ]
+        for r, week in enumerate(mini_days, start=1):
+            for c, day in enumerate(week):
+                color = "black" if (r == 1 and c == 6) else "#6c757d"
+                tk.Label(mini_days_frame, text=str(day), font=("Arial", 9),
+                         bg="#f8f9fa", fg=color, width=3, anchor="center").grid(row=r, column=c, padx=1, pady=1)
+
+        ttk.Separator(left_frame, orient=tk.HORIZONTAL).pack(fill=tk.X, padx=10, pady=15)
+        #----------------------
+
+
         # ----- Инстансы -----
         my_cal_header = tk.Frame(left_frame, bg="#f8f9fa")
         my_cal_header.pack(fill=tk.X, padx=10, pady=(15, 5))
