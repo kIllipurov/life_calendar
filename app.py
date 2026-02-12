@@ -10,28 +10,114 @@ class CalendarGUI:
         self.root.geometry("1000x700")
         self.root.minsize(800, 600)
 
-        # -------------------- Навигационная панель --------------------
-        nav_frame = tk.Frame(self.root, bg="#f0f0f0", height=50)
-        nav_frame.pack(fill=tk.X, padx=10, pady=(10, 0))
+        # -------------------- Основной контейнер (PanedWindow для возможности ресайза) --------------------
+        main_pane = tk.PanedWindow(self.root, orient=tk.HORIZONTAL, sashrelief=tk.RAISED, sashwidth=5)
+        main_pane.pack(fill=tk.BOTH, expand=True)
+
+
+         # ==================== ЛЕВАЯ ПАНЕЛЬ ====================
+        left_frame = tk.Frame(main_pane, width=250, bg="#f8f9fa", relief=tk.FLAT)
+        main_pane.add(left_frame, width=250, minsize=200)
+        left_frame.pack_propagate(False)  # фиксируем ширину
+
+        # ----- Инстансы -----
+        my_cal_header = tk.Frame(left_frame, bg="#f8f9fa")
+        my_cal_header.pack(fill=tk.X, padx=10, pady=(15, 5))
+
+        tk.Label(my_cal_header, text="Мои инстансы", font=("Arial", 11, "bold"),
+                 bg="#f8f9fa").pack(side=tk.LEFT)
+        tk.Label(my_cal_header, text="▼", font=("Arial", 10),
+                 bg="#f8f9fa", fg="gray").pack(side=tk.LEFT, padx=(5, 0))
+        
+        # кнопки + и -
+        btn_plus = tk.Button(my_cal_header, text="+", font=("Arial", 12, "bold"),
+                             width=2, relief=tk.FLAT, bd=1, bg="#f0f0f0")
+        btn_plus.pack(side=tk.LEFT, padx=(10, 2))
+        btn_minus = tk.Button(my_cal_header, text="−", font=("Arial", 12, "bold"),
+                              width=2, relief=tk.FLAT, bd=1, bg="#f0f0f0")
+        btn_minus.pack(side=tk.LEFT)
+        
+        
+        # --- Разделитель ---
+        ttk.Separator(left_frame, orient=tk.HORIZONTAL).pack(fill=tk.X, padx=10, pady=15)
+
+         # ----- Мои маски -----
+        other_cal_header = tk.Frame(left_frame, bg="#f8f9fa")
+        other_cal_header.pack(fill=tk.X, padx=10, pady=(0, 5))
+
+        tk.Label(other_cal_header, text="Мои маски", font=("Arial", 11, "bold"),
+                 bg="#f8f9fa").pack(side=tk.LEFT)
+
+        tk.Label(other_cal_header, text="▼", font=("Arial", 10),
+                 bg="#f8f9fa", fg="gray").pack(side=tk.LEFT, padx=(5, 0))
+        
+        # кнопки + и -
+        btn_plus = tk.Button(other_cal_header, text="+", font=("Arial", 12, "bold"),
+                             width=2, relief=tk.FLAT, bd=1, bg="#f0f0f0")
+        btn_plus.pack(side=tk.LEFT, padx=(10, 2))
+        btn_minus = tk.Button(other_cal_header, text="−", font=("Arial", 12, "bold"),
+                              width=2, relief=tk.FLAT, bd=1, bg="#f0f0f0")
+        btn_minus.pack(side=tk.LEFT)
+        # ================================================================
+
+
+
+        # ==================== ПРАВАЯ ПАНЕЛЬ (календарь) ====================
+        right_frame = tk.Frame(main_pane, bg="white")
+        main_pane.add(right_frame, width=800, minsize=600)
+        
+        # ----- Навигационная панель -----
+        nav_frame = tk.Frame(right_frame, bg="white")
+        nav_frame.pack(fill=tk.X, padx=20, pady=(15, 10))
+
+
+
+        # ----- Левая часть навигации -----
+        left_nav = tk.Frame(nav_frame, bg="white")
+        left_nav.pack(side=tk.LEFT)
 
         # Кнопка "Предыдущий месяц"
-        self.prev_btn = tk.Button(nav_frame, text="◀", font=("Arial", 12), width=3)
-        self.prev_btn.pack(side=tk.LEFT, padx=5)
+        tk.Button(left_nav, text="◀", font=("Arial", 12), width=3, 
+                   relief=tk.FLAT, bd=1).pack(side=tk.LEFT)
 
         # Кнопка "Следующий месяц"
-        self.next_btn = tk.Button(nav_frame, text="▶", font=("Arial", 12), width=3)
-        self.next_btn.pack(side=tk.LEFT, padx=5)
+        tk.Button(left_nav, text="▶", font=("Arial", 12), width=3,
+                  relief=tk.FLAT, bd=1).pack(side=tk.LEFT, padx=5)
 
         # Кнопка "Сегодня"
-        self.today_btn = tk.Button(nav_frame, text="Сегодня", font=("Arial", 10))
-        self.today_btn.pack(side=tk.LEFT, padx=20)
+        tk.Button(left_nav, text="Сегодня", font=("Arial", 12),
+                  relief=tk.FLAT, bd=1, bg="#f0f0f0").pack(side=tk.LEFT)
 
-        # Метка с месяцем и годом
-        self.month_label = tk.Label(nav_frame, text="Январь 2026", font=("Arial", 16, "bold"))
-        self.month_label.pack(side=tk.LEFT, padx=20)
+        # Метка с отображаемым месяцем и годом
+        self.month_label = tk.Label(left_nav, text="Январь 2026", font=("Arial", 16, "bold"))
+        self.month_label.pack(side=tk.LEFT, padx=5)
 
-        # -------------------- Заголовки дней недели --------------------
-        days_frame = tk.Frame(self.root)
+        # ----- Правая часть навигации -----
+        right_nav = tk.Frame(nav_frame, bg="white")
+        right_nav.pack(side=tk.RIGHT)
+
+        # Кнопка "Настройки" (иконка шестерёнки текстом)
+        tk.Button(right_nav, text="⚙", font=("Arial", 14),
+                  relief=tk.FLAT, bd=1, bg="#f0f0f0").pack(side=tk.LEFT, padx=(0, 15))
+        
+        # Выпадающий список с выбором просматриваемого
+        view_frame = tk.Frame(right_nav, bg="white")
+        view_frame.pack(side=tk.LEFT)
+
+        self.view_combo = ttk.Combobox(view_frame, values=["День", "Неделя", "Месяц"],
+                                       state="readonly", width=10)
+        self.view_combo.pack(side=tk.LEFT)
+        self.view_combo.set("Месяц")  # значение по умолчанию
+        # ================================================================
+
+
+
+
+
+        # ==================== Отображаемый календарь ====================
+
+        # ----- Заголовки дней недели -----
+        days_frame = tk.Frame(right_frame, bg="white")
         days_frame.pack(fill=tk.X, padx=20, pady=(10, 0))
 
         days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
@@ -41,8 +127,8 @@ class CalendarGUI:
             lbl.grid(row=0, column=i, padx=1, pady=1, sticky="nsew")
             days_frame.columnconfigure(i, weight=1)
 
-        # -------------------- Сетка календаря (6 строк × 7 колонок) --------------------
-        self.calendar_frame = tk.Frame(self.root)
+        # ----- Сетка календаря (6 строк × 7 колонок) -----
+        self.calendar_frame = tk.Frame(right_frame, bg="white")
         self.calendar_frame.pack(fill=tk.BOTH, expand=True, padx=20, pady=10)
 
         # Создаём 42 ячейки (6 недель)
@@ -55,6 +141,11 @@ class CalendarGUI:
                 # Настройка растяжения
                 self.calendar_frame.rowconfigure(row, weight=1)
                 self.calendar_frame.columnconfigure(col, weight=1)
+
+        # ================================================================
+
+
+
 
         # Запуск главного цикла
         self.root.mainloop()
