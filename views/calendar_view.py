@@ -9,98 +9,122 @@ class CalendarView(tk.Frame):
         super().__init__(parent, bg="white")
         self.configure(bg="white")
 
-        # Заголовки дней недели
-        days_frame = tk.Frame(self, bg="white")
-        days_frame.pack(fill=tk.X)
+        # Единый контейнер с grid
+        self.grid_frame = tk.Frame(self, bg="white")
+        self.grid_frame.pack(fill=tk.BOTH, expand=True)
 
+        # Заголовки дней недели (строка 0)
         days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
-        for i, day in enumerate(days):
-            lbl = tk.Label(days_frame, text=day, font=("Arial", 11, "bold"),
-                           width=10, bg="#e6e6e6", relief=tk.RIDGE)
-            lbl.grid(row=0, column=i, padx=1, pady=1, sticky="nsew")
-            days_frame.columnconfigure(i, weight=1)
+        for col, day in enumerate(days):
+            lbl = tk.Label(self.grid_frame, text=day, font=("Arial", 11, "bold"),
+                           bg="#e6e6e6", relief=tk.RIDGE)
+            lbl.grid(row=0, column=col, padx=1, pady=1, sticky="nsew")
+            # Все колонки одинаковой ширины
+            self.grid_frame.columnconfigure(col, weight=1, uniform="day_col")
 
-        # Сетка календаря (6 строк x 7 колонок)
-        self.calendar_frame = tk.Frame(self, bg="white")
-        self.calendar_frame.pack(fill=tk.BOTH, expand=True)
-
-        self.cells = []  # список фреймов-ячеек
-        for row in range(6):
+        # Ячейки (строки 1..6)
+        self.cells = []
+        for row in range(1, 7):
+            self.grid_frame.rowconfigure(row, weight=1)
             for col in range(7):
-                cell = tk.Frame(self.calendar_frame, relief=tk.GROOVE, bd=1, bg="white")
+                cell = tk.Frame(self.grid_frame, relief=tk.GROOVE, bd=1, bg="white")
                 cell.grid(row=row, column=col, padx=2, pady=2, sticky="nsew")
                 self.cells.append(cell)
-                # Для идентификации строки/колонки (можно не использовать)
-                cell.row = row
+                cell.row = row - 1
                 cell.col = col
-                self.calendar_frame.rowconfigure(row, weight=1)
-                self.calendar_frame.columnconfigure(col, weight=1)
 
         # Колбэк клика по ячейке (устанавливается контроллером)
-        self.on_cell_click = None
+        self.on_cell_click = None    # колбэк для клика по свободному месту ячейки
+        self.on_event_click = None   # колбэк для клика по событию
 
     def display_month(self, year: int, month: int, events: List[CalendarEvent]):
-        """
-        Очищает календарь и заполняет ячейки числами и событиями.
-        events – список объектов CalendarEvent для отображаемого месяца.
-        """
         first_weekday, days_in_month = calendar.monthrange(year, month)
         first_day = datetime(year, month, 1)
         start_date = first_day - timedelta(days=first_weekday)
 
-        # Группируем события по дате для быстрого доступа
         events_by_date = {}
         for ev in events:
             events_by_date.setdefault(ev.date, []).append(ev)
 
         for i, cell in enumerate(self.cells):
-            # Очищаем ячейку
             for widget in cell.winfo_children():
                 widget.destroy()
 
             cell_date = start_date + timedelta(days=i)
             day_num = cell_date.day
 
-            # Основная метка с числом
-            lbl = tk.Label(cell, text=str(day_num), bg="white", font=("Arial", 10))
-            lbl.pack(anchor="nw", padx=2, pady=2)
-
-            # Если день другого месяца – серый текст
+            # Верхняя часть с числом
+            header_frame = tk.Frame(cell, bg="white")
+            header_frame.pack(fill=tk.X, anchor="nw", padx=2, pady=2)
+            lbl = tk.Label(header_frame, text=str(day_num), bg="white", font=("Arial", 10))
+            lbl.pack(side=tk.LEFT)
             if cell_date.month != month:
                 lbl.config(fg="#cccccc")
             else:
                 lbl.config(fg="black")
 
-            # Сохраняем дату в ячейке (для клика)
+            # Сохраняем дату во всех элементах, которые могут быть кликнуты
             cell.date = cell_date
+            header_frame.date = cell_date
+            lbl.date = cell_date   # хотя lbl редко будет целью, но для полноты
 
-            # Привязываем клик (если кликнут по лейблу, перенаправляем на фрейм)
+            # Привязываем клик к этим элементам
             cell.bind("<Button-1>", self._on_cell_click)
+            header_frame.bind("<Button-1>", self._on_cell_click)
             lbl.bind("<Button-1>", self._on_cell_click)
 
-            # Отображаем события для этой даты
-            if cell_date.date() in events_by_date:  # если cell_date datetime, преобразуем в date
-                # Простейшее отображение: цветные квадратики под числом
-                ev_frame = tk.Frame(cell, bg="white")
-                ev_frame.pack(fill=tk.X, padx=1, pady=1)
-                for ev in events_by_date[cell_date.date()]:
-                    # Для каждого события создаём маленький цветной ярлык
-                    # Можно отображать только первые несколько, но для начала все
-                    ev_label = tk.Label(ev_frame, text="■", fg=ev.color, bg="white",
-                                        font=("Arial", 8))
-                    ev_label.pack(side=tk.LEFT, padx=1)
-                    # По клику на событие можно тоже что-то делать, но пока не требуется
+            # Контейнер для событий
+            events_frame = tk.Frame(cell, bg="white")
+            events_frame.pack(fill=tk.BOTH, expand=True, padx=1, pady=1)
+            events_frame.date = cell_date   # для обработки клика по пустой области
+            events_frame.bind("<Button-1>", self._on_cell_click)   # важно!
 
+            if cell_date.date() in events_by_date:
+                ev_list = events_by_date[cell_date.date()]
+                ev_list.sort(key=lambda e: e.start_time)   # сортировка по времени начала
+                
+                MAX_VISIBLE = 4 # Максимально элементов в ячейке
+                visible_events = ev_list[:MAX_VISIBLE]
+                for ev in visible_events:
+                    ev_widget = tk.Frame(events_frame, bg=ev.color, height=15)
+                    ev_widget.pack(fill=tk.X, pady=1)
+                    ev_widget.pack_propagate(False)
+                    time_str = ev.start_time.strftime("%H:%M")
+                    ev_label = tk.Label(ev_widget, text=time_str, bg=ev.color,
+                                        font=("Arial", 7), anchor="w")
+                    ev_label.pack(fill=tk.BOTH, padx=2)
+                    ev_widget.event_data = ev
+                    ev_label.event_data = ev
+                    ev_widget.bind("<Button-1>", self._on_event_click)
+                    ev_label.bind("<Button-1>", self._on_event_click)
+
+                if len(ev_list) > MAX_VISIBLE:
+                    extra = tk.Label(events_frame, text=f"+{len(ev_list)-MAX_VISIBLE}",
+                                    bg="white", fg="gray", font=("Arial", 7))
+                    extra.pack(anchor="w")
+                    # extra не кликабельно (не привязаны события мыши)
+                    
     def _on_cell_click(self, event):
-        """Обработчик клика по ячейке (или по лейблу внутри)."""
+        """Обрабатывает клик в свободное место ячейки."""
         widget = event.widget
-        if isinstance(widget, tk.Label):
-            cell = widget.master
-        else:
-            cell = widget
-        if hasattr(cell, 'date') and self.on_cell_click:
-            self.on_cell_click(cell.date)
+        # Поднимаемся по родителям, пока не найдём виджет с атрибутом 'date'
+        while widget and widget != self.grid_frame:
+            if hasattr(widget, 'date'):
+                if self.on_cell_click:
+                    self.on_cell_click(widget.date)
+                return
+            widget = widget.master
 
+    def _on_event_click(self, event):
+        """Клик по виджету события"""
+        widget = event.widget
+        if hasattr(widget, 'event_data'):
+            ev = widget.event_data
+            if self.on_event_click:
+                self.on_event_click(ev)
+        # Возвращаем "break", чтобы событие не всплывало дальше
+        return "break"
+    
     def clear(self):
         """Очистить все ячейки (может вызываться перед display_month)."""
         for cell in self.cells:

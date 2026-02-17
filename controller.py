@@ -20,7 +20,8 @@ class Controller:
 
         # ----- Колбэк клика по ячейке календаря -----
         cal = view.right_panel.calendar
-        cal.on_cell_click = self.open_spot_dialog
+        cal.on_cell_click = self.open_spot_dialog    # клик по ячейке
+        cal.on_event_click = self.on_event_click     # клик по событи
 
         # ----- Колбэки левой панели (маски и инстансы) -----
         left = view.left_panel
@@ -81,14 +82,27 @@ class Controller:
         self.view.right_panel.calendar.display_month(year, month, events)
 
     # ---------- Обработчики действий пользователя ----------
+    # ---------- Обработчики для точечных событий ----------
     def open_spot_dialog(self, date_obj):
         """Открыть диалог создания точечного события для указанной даты."""
         # Если пришёл datetime, преобразуем в date
-        if hasattr(date_obj, 'date'):
+        if hasattr(date_obj, 'date'):   # если передан datetime
             date_obj = date_obj.date()
         dialog = SpotEventDialog(self.view, date_obj)
-        # После закрытия диалога можно будет обновить календарь (пока не требуется)
-
+        self.view.wait_window(dialog)    # ждём закрытия
+        if dialog.result is not None:
+            self.model.add_spot_event(dialog.result)
+            self.update_calendar()
+    
+    def on_event_click(self, event):
+        """Вывод информации о событии в консоль."""
+        print(f"Событие: {event.title}")
+        print(f"  Дата: {event.date}")
+        print(f"  Время: {event.start_time} - {event.end_time}")
+        print(f"  Цвет: {event.color}")
+        print(f"  Источник: {event.source_id}")
+    
+     # ---------- Заглушки для остальных действий ----------
     def on_view_change(self, view_mode):
         """Заглушка для смены режима отображения."""
         print(f"Смена вида на {view_mode} (пока не реализовано)")
@@ -106,6 +120,9 @@ class Controller:
     def on_remove_instance(self, index):
         print(f"Удаление инстанса с индексом {index} (заглушка)")
 
+    def on_close(self):
+        self.model.save_to_file("data.json")
+        self.view.destroy()
     # ---------- Завершение работы ----------
     def on_close(self):
         """Сохранить данные в файл и закрыть окно."""

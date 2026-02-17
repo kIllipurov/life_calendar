@@ -111,7 +111,7 @@ class CalendarModel:
 
     # ---------- CRUD для масок ----------
     def add_mask(self, mask: Mask) -> int:
-        if mask.id == 0:  # если ID не задан
+        if mask.id is None or mask.id == 0:  # если ID не задан
             mask.id = self._get_next_mask_id()
         self.masks.append(mask)
         # Обновляем счётчик
@@ -132,7 +132,7 @@ class CalendarModel:
 
     # ---------- CRUD для инстансов ----------
     def add_instance(self, instance: Instance) -> int:
-        if instance.id == 0:
+        if instance.id is None or instance.id == 0:
             instance.id = self._get_next_instance_id()
         self.instances.append(instance)
         if instance.id >= self._next_instance_id:
@@ -150,7 +150,7 @@ class CalendarModel:
 
     # ---------- CRUD для точечных событий ----------
     def add_spot_event(self, event: SpotEvent) -> int:
-        if event.id == 0:
+        if event.id is None or event.id == 0:
             event.id = self._get_next_spot_id()
         self.spot_events.append(event)
         if event.id >= self._next_spot_id:
