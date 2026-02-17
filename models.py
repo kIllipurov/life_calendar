@@ -1,0 +1,1 @@
+# классы Mask, Instance, Event
