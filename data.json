@@ -1,0 +1,58 @@
+{
+  "masks": [
+    {
+      "id": 1,
+      "name": "Рабочая неделя",
+      "description": "Стандартная рабочая неделя",
+      "days_of_week": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "color": "#90EE90",
+      "rules": [
+        {
+          "start_time": "10:00:00",
+          "end_time": "11:00:00",
+          "title": "Совещание"
+        },
+        {
+          "start_time": "13:00:00",
+          "end_time": "14:00:00",
+          "title": "Обед"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": 1,
+      "mask_id": 1,
+      "name": "Рабочая неделя (текущий месяц)",
+      "start_date": "2026-02-01",
+      "end_date": "2026-02-28",
+      "exceptions": [
+        "2026-02-18"
+      ],
+      "color": null,
+      "visible": true
+    }
+  ],
+  "spot_events": [
+    {
+      "id": 1,
+      "date": "2026-02-17",
+      "start_time": "18:00:00",
+      "end_time": "19:00:00",
+      "title": "Тренировка",
+      "color": "#FFB6C1"
+    }
+  ],
+  "next_ids": {
+    "mask": 2,
+    "instance": 2,
+    "spot": 2
+  }
+}
