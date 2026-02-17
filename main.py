@@ -1,5 +1,3 @@
-
-# main.py
 from models import CalendarModel
 from views.main_window import MainWindow
 from controller import Controller

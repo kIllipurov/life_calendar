@@ -1,9 +1,10 @@
 # controller.py
 import calendar
 from datetime import date
+from tkinter import messagebox
 from models import CalendarModel
 from views.main_window import MainWindow
-from views.dialogs import SpotEventDialog
+from views.dialogs import SpotEventDialog, MaskDialog
 
 class Controller:
     def __init__(self, model: CalendarModel, view: MainWindow):
@@ -32,9 +33,15 @@ class Controller:
 
         # Первоначальное отображение календаря
         self.update_calendar()
-
+        self._refresh_left_panel()
         # Подписка на закрытие окна (автосохранение)
         view.protocol("WM_DELETE_WINDOW", self.on_close)
+
+    # ---------- Вспомогательные методы ----------
+    def _refresh_left_panel(self):
+        """Обновить списки масок и инстансов в левой панели."""
+        self.view.left_panel.refresh_masks(self.model.masks)
+        self.view.left_panel.refresh_instances(self.model.instances)   # позже
 
     # ---------- Навигация по месяцам ----------
     def change_month(self, delta: int):
@@ -82,6 +89,7 @@ class Controller:
         self.view.right_panel.calendar.display_month(year, month, events)
 
     # ---------- Обработчики действий пользователя ----------
+    
     # ---------- Обработчики для точечных событий ----------
     def open_spot_dialog(self, date_obj):
         """Открыть диалог создания точечного события для указанной даты."""
@@ -95,24 +103,36 @@ class Controller:
             self.update_calendar()
     
     def on_event_click(self, event):
-        """Вывод информации о событии в консоль."""
-        print(f"Событие: {event.title}")
-        print(f"  Дата: {event.date}")
-        print(f"  Время: {event.start_time} - {event.end_time}")
-        print(f"  Цвет: {event.color}")
-        print(f"  Источник: {event.source_id}")
+        """Различаем события масок и точечные."""
+        if event.source_id is None:
+            # Событие от маски
+            print(f"Маска: {event.title} {event.start_time.strftime('%H:%M')}-{event.end_time.strftime('%H:%M')}")
+        else:
+            # Точечное событие
+            print(f"Точечное: {event.title} {event.start_time.strftime('%H:%M')}-{event.end_time.strftime('%H:%M')}")
     
      # ---------- Заглушки для остальных действий ----------
+   
     def on_view_change(self, view_mode):
         """Заглушка для смены режима отображения."""
         print(f"Смена вида на {view_mode} (пока не реализовано)")
 
     # ---------- Заглушки для масок и инстансов ----------
     def on_add_mask(self):
-        print("Добавление маски (заглушка)")
+        dialog = MaskDialog(self.view)
+        self.view.wait_window(dialog)
+        if dialog.result is not None:
+            self.model.add_mask(dialog.result)
+            self._refresh_left_panel()
+            self.update_calendar()
 
-    def on_remove_mask(self, index):
-        print(f"Удаление маски с индексом {index} (заглушка)")
+    def on_remove_mask(self, mask_id):
+        # Запрос подтверждения
+        if not messagebox.askyesno("Подтверждение", "Удалить выбранную маску?"):
+            return
+        self.model.remove_mask(mask_id)
+        self._refresh_left_panel()
+        self.update_calendar()
 
     def on_add_instance(self):
         print("Добавление инстанса (заглушка)")

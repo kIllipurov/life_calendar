@@ -42,11 +42,13 @@ class CalendarView(tk.Frame):
         first_day = datetime(year, month, 1)
         start_date = first_day - timedelta(days=first_weekday)
 
+        # Группируем события по дате
         events_by_date = {}
         for ev in events:
             events_by_date.setdefault(ev.date, []).append(ev)
 
         for i, cell in enumerate(self.cells):
+            # Очистка
             for widget in cell.winfo_children():
                 widget.destroy()
 
@@ -76,34 +78,47 @@ class CalendarView(tk.Frame):
             # Контейнер для событий
             events_frame = tk.Frame(cell, bg="white")
             events_frame.pack(fill=tk.BOTH, expand=True, padx=1, pady=1)
-            events_frame.date = cell_date   # для обработки клика по пустой области
-            events_frame.bind("<Button-1>", self._on_cell_click)   # важно!
 
-            if cell_date.date() in events_by_date:
-                ev_list = events_by_date[cell_date.date()]
-                ev_list.sort(key=lambda e: e.start_time)   # сортировка по времени начала
-                
-                MAX_VISIBLE = 4 # Максимально элементов в ячейке
-                visible_events = ev_list[:MAX_VISIBLE]
-                for ev in visible_events:
-                    ev_widget = tk.Frame(events_frame, bg=ev.color, height=15)
-                    ev_widget.pack(fill=tk.X, pady=1)
-                    ev_widget.pack_propagate(False)
-                    time_str = ev.start_time.strftime("%H:%M")
-                    ev_label = tk.Label(ev_widget, text=time_str, bg=ev.color,
-                                        font=("Arial", 7), anchor="w")
-                    ev_label.pack(fill=tk.BOTH, padx=2)
-                    ev_widget.event_data = ev
-                    ev_label.event_data = ev
-                    ev_widget.bind("<Button-1>", self._on_event_click)
-                    ev_label.bind("<Button-1>", self._on_event_click)
+            events_frame.bind("<Button-1>", self._on_cell_click)
+            
+            # Получаем события для этой даты и сортируем по времени
+            day_events = events_by_date.get(cell_date.date(), [])
+            day_events.sort(key=lambda e: e.start_time)
 
-                if len(ev_list) > MAX_VISIBLE:
-                    extra = tk.Label(events_frame, text=f"+{len(ev_list)-MAX_VISIBLE}",
-                                    bg="white", fg="gray", font=("Arial", 7))
-                    extra.pack(anchor="w")
-                    # extra не кликабельно (не привязаны события мыши)
-                    
+            # Отображаем максимум 4 события, остальные скрываем с индикатором +N
+            max_visible = 4
+            for idx, ev in enumerate(day_events):
+                if idx < max_visible:
+                    self._create_event_widget(events_frame, ev)
+                else:
+                    # Добавляем метку "+X"
+                    remaining = len(day_events) - max_visible
+                    if remaining > 0:
+                        # Проверяем, не добавлена ли уже такая метка
+                        # Проще после цикла создать метку один раз
+                        # Но для корректности создадим после цикла
+                        pass
+            # После цикла создаём метку, если событий больше max_visible
+            if len(day_events) > max_visible:
+                remaining = len(day_events) - max_visible
+                plus_label = tk.Label(events_frame, text=f"+{remaining}", bg="white",
+                                      fg="gray", font=("Arial", 8))
+                plus_label.pack(anchor="w")
+
+    def _create_event_widget(self, parent, event: CalendarEvent):
+        """Создаёт кликабельный виджет для одного события."""
+        ev_widget = tk.Frame(parent, bg=event.color, height=15)
+        ev_widget.pack(fill=tk.X, pady=1)
+        ev_widget.pack_propagate(False)
+        time_str = event.start_time.strftime("%H:%M")
+        ev_label = tk.Label(ev_widget, text=time_str, bg=event.color,
+                            font=("Arial", 7), anchor="w")
+        ev_label.pack(fill=tk.BOTH, padx=2)
+        ev_widget.event_data = event
+        ev_label.event_data = event
+        ev_widget.bind("<Button-1>", self._on_event_click)
+        ev_label.bind("<Button-1>", self._on_event_click)
+                      
     def _on_cell_click(self, event):
         """Обрабатывает клик в свободное место ячейки."""
         widget = event.widget

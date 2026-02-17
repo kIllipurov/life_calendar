@@ -1,0 +1,19 @@
+{
+  "masks": [],
+  "instances": [],
+  "spot_events": [
+    {
+      "id": 1,
+      "date": "2026-02-17",
+      "start_time": "18:00:00",
+      "end_time": "19:00:00",
+      "title": "Тренировка",
+      "color": "#FFB6C1"
+    }
+  ],
+  "next_ids": {
+    "mask": 6,
+    "instance": 2,
+    "spot": 12
+  }
+}

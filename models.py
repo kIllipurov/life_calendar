@@ -179,29 +179,10 @@ class CalendarModel:
                     source_id=se.id
                 ))
 
-        # 2. Инстансы
-        for inst in self.instances:
-            if not inst.visible:
-                continue
-            mask = self.get_mask(inst.mask_id)
-            if not mask:
-                # Если маска удалена, инстанс должен был быть удалён, но на всякий случай пропускаем
-                continue
-
-            # Обрезаем период инстанса запрашиваемым диапазоном
-            inst_start = max(inst.start_date, start)
-            inst_end = min(inst.end_date, end)
-            if inst_start > inst_end:
-                continue
-
-            current = inst_start
-            while current <= inst_end:
-                # Проверка исключений
-                if current in inst.exceptions:
-                    current += timedelta(days=1)
-                    continue
-
-                # Проверка дня недели
+        # 2. События от масок
+        for mask in self.masks:
+            current = start
+            while current <= end:
                 if current.weekday() in mask.days_of_week:
                     for rule in mask.rules:
                         events.append(CalendarEvent(
@@ -209,13 +190,51 @@ class CalendarModel:
                             start_time=rule.start_time,
                             end_time=rule.end_time,
                             title=rule.title or mask.name,
-                            color=inst.color or mask.color,
-                            source_id=inst.id
+                            color=mask.color,
+                            source_id=None   # признак события маски
                         ))
                 current += timedelta(days=1)
+    
+        # # 3. Инстансы
+        # for inst in self.instances:
+        #     if not inst.visible:
+        #         continue
+        #     mask = self.get_mask(inst.mask_id)
+        #     if not mask:
+        #         # Если маска удалена, инстанс должен был быть удалён, но на всякий случай пропускаем
+        #         continue
 
+        #     # Обрезаем период инстанса запрашиваемым диапазоном
+        #     inst_start = max(inst.start_date, start)
+        #     inst_end = min(inst.end_date, end)
+        #     if inst_start > inst_end:
+        #         continue
+
+        #     current = inst_start
+        #     while current <= inst_end:
+        #         # Проверка исключений
+        #         if current in inst.exceptions:
+        #             current += timedelta(days=1)
+        #             continue
+
+        #         # Проверка дня недели
+        #         if current.weekday() in mask.days_of_week:
+        #             for rule in mask.rules:
+        #                 events.append(CalendarEvent(
+        #                     date=current,
+        #                     start_time=rule.start_time,
+        #                     end_time=rule.end_time,
+        #                     title=rule.title or mask.name,
+        #                     color=inst.color or mask.color,
+        #                     source_id=inst.id
+        #                 ))
+        #         current += timedelta(days=1)
+
+        # Можно отсортировать все события по дате и времени (полезно для отображения)
+    
+        events.sort(key=lambda e: (e.date, e.start_time))
         return events
-
+    
     # ---------- Сериализация в JSON ----------
     def to_dict(self) -> Dict[str, Any]:
         """Преобразует модель в словарь для JSON."""
@@ -348,8 +367,6 @@ class CalendarModel:
     # ---------- Создание тестовых данных ----------
     def _create_test_data(self):
         """Инициализирует модель тестовыми данными согласно ТЗ."""
-        from datetime import datetime, time
-
         today = date.today()
         first_day = today.replace(day=1)
         # последний день месяца

@@ -1,9 +1,9 @@
 {
   "masks": [
     {
-      "id": 1,
-      "name": "Рабочая неделя",
-      "description": "Стандартная рабочая неделя",
+      "id": 6,
+      "name": "Учеба",
+      "description": "учебные деньки",
       "days_of_week": [
         0,
         1,
@@ -11,35 +11,49 @@
         3,
         4
       ],
-      "color": "#90EE90",
+      "color": "#98FB98",
       "rules": [
+        {
+          "start_time": "09:00:00",
+          "end_time": "10:00:00",
+          "title": "1 пара"
+        },
         {
           "start_time": "10:00:00",
           "end_time": "11:00:00",
-          "title": "Совещание"
+          "title": "2 пара"
         },
         {
-          "start_time": "13:00:00",
-          "end_time": "14:00:00",
-          "title": "Обед"
+          "start_time": "11:00:00",
+          "end_time": "12:00:00",
+          "title": "3 пара"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Работа",
+      "description": "",
+      "days_of_week": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "color": "#FFB6C1",
+      "rules": [
+        {
+          "start_time": "16:00:00",
+          "end_time": "17:00:00",
+          "title": "работа"
         }
       ]
     }
   ],
-  "instances": [
-    {
-      "id": 1,
-      "mask_id": 1,
-      "name": "Рабочая неделя (текущий месяц)",
-      "start_date": "2026-02-01",
-      "end_date": "2026-02-28",
-      "exceptions": [
-        "2026-02-18"
-      ],
-      "color": null,
-      "visible": true
-    }
-  ],
+  "instances": [],
   "spot_events": [
     {
       "id": 1,
@@ -48,11 +62,19 @@
       "end_time": "19:00:00",
       "title": "Тренировка",
       "color": "#FFB6C1"
+    },
+    {
+      "id": 12,
+      "date": "2026-02-12",
+      "start_time": "10:00:00",
+      "end_time": "11:00:00",
+      "title": "пваыв",
+      "color": "#FFB6C1"
     }
   ],
   "next_ids": {
-    "mask": 2,
+    "mask": 8,
     "instance": 2,
-    "spot": 12
+    "spot": 13
   }
 }

@@ -47,9 +47,17 @@ class LeftPanel(tk.Frame):
                                          width=2, relief=tk.FLAT, bd=1, bg="#f0f0f0")
         self.btn_remove_mask.pack(side=tk.LEFT)
 
-        # Список масок (пока заглушка)
-        self.masks_listbox = tk.Listbox(self, height=5, bg="white")
-        self.masks_listbox.pack(fill=tk.X, padx=10, pady=5)
+        # Список масок с прокруткой
+        mask_list_frame = tk.Frame(self, bg="#f8f9fa")
+        mask_list_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
+        self.masks_listbox = tk.Listbox(mask_list_frame, height=8, bg="white")
+        self.masks_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar = ttk.Scrollbar(mask_list_frame, orient=tk.VERTICAL, command=self.masks_listbox.yview)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.masks_listbox.config(yscrollcommand=scrollbar.set)
+
+        # Для хранения соответствия индексов и id масок
+        self.mask_ids = []
 
         # Растягивающийся заполнитель
         filler = tk.Frame(self, bg="#f8f9fa")
@@ -84,9 +92,9 @@ class LeftPanel(tk.Frame):
 
     def _remove_mask_clicked(self):
         if self.on_remove_mask:
-            selection = self.masks_listbox.curselection()
-            if selection:
-                self.on_remove_mask(selection[0])
+            mask_id = self.get_selected_mask_id()
+            if mask_id is not None:
+                self.on_remove_mask(mask_id)
 
     def refresh_instances(self, instances):
         """Обновить список инстансов (instances – список строк или объектов с name)."""
@@ -96,7 +104,19 @@ class LeftPanel(tk.Frame):
             self.instances_listbox.insert(tk.END, inst.name)
 
     def refresh_masks(self, masks):
-        """Обновить список масок."""
+        """Обновить список масок. masks – список объектов Mask."""
         self.masks_listbox.delete(0, tk.END)
+        self.mask_ids.clear()
         for mask in masks:
             self.masks_listbox.insert(tk.END, mask.name)
+            self.mask_ids.append(mask.id)
+
+    def get_selected_mask_index(self):
+        selection = self.masks_listbox.curselection()
+        return selection[0] if selection else -1
+
+    def get_selected_mask_id(self):
+        idx = self.get_selected_mask_index()
+        if idx != -1 and idx < len(self.mask_ids):
+            return self.mask_ids[idx]
+        return None
